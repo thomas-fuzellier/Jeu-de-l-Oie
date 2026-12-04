@@ -1,5 +1,5 @@
 // Généré par build.js — ne pas modifier à la main
-const CACHE = 'jeu-oie-17d4882e99';
+const CACHE = 'jeu-oie-f891e7e210';
 const FICHIERS = ["./","./index.html","./manifest.webmanifest","./icones/apple-touch-icon.png","./icones/favicon-64.png","./icones/icone-192.png","./icones/icone-512.png","./icones/icone-masquable-512.png"];
 
 self.addEventListener('install', (e) => {

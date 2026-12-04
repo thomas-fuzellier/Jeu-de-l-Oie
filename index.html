@@ -584,6 +584,46 @@ textarea:focus { border-color: var(--os); }
 .etapes-install li::marker { font-family: var(--serif); font-weight: 700; color: var(--ocre); }
 .etapes-install b { color: var(--os); }
 .etapes-install .picto { width: 20px; height: 20px; vertical-align: -4px; color: var(--bleu); }
+
+/* =====================================================================
+   Jeu en réseau
+   ===================================================================== */
+.deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.deux-boutons .btn { padding: 0 10px; font-size: 16px; }
+.aide.centre { text-align: center; }
+.saisie-code {
+  display: block; width: 100%; height: 92px; margin: 4px 0 8px; text-align: center;
+  font-family: var(--serif); font-size: 56px; font-weight: 700; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase;
+  background: #000; border: 1.5px solid var(--filet-fort); border-radius: 12px; outline: none;
+}
+.saisie-code:focus { border-color: var(--os); }
+.saisie-code::placeholder { color: var(--os-3); letter-spacing: .2em; }
+.entete-salon h1 { text-align: center; font-size: 30px; margin: 6px 0 14px; }
+.code-salon { display: grid; justify-items: center; gap: 2px; margin: 6px 0 10px; }
+.code-salon span { font-family: var(--serif); font-style: italic; color: var(--os-2); font-size: 16px; }
+.code-salon b { font-family: var(--serif); font-size: 64px; line-height: 1; letter-spacing: .14em; text-indent: .14em; color: var(--ocre); }
+.qr { width: 180px; height: 180px; margin: 6px auto 10px; border-radius: 10px; background: #f6efe0; display: grid; place-items: center; overflow: hidden; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr-vide { color: #6b6455; font-size: 13px; text-align: center; padding: 10px; }
+.qr.petit-qr { width: 150px; height: 150px; }
+.qr.petit-qr:empty { display: none; }
+.liste-salon { display: grid; gap: 2px; margin: 6px 0 4px; }
+.ligne-salon { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 2px; border-bottom: 1px dotted var(--filet); }
+.jeton-salon { width: 38px; height: 38px; flex: none; }
+.nom-salon { flex: 1; min-width: 0; font-weight: 700; font-size: 18px; display: grid; }
+.nom-salon small { font-weight: 500; font-size: 13px; color: var(--os-3); }
+.mini { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--filet); display: grid; place-items: center; color: var(--os-2); flex: none; }
+.mini .picto { width: 18px; height: 18px; }
+.picto.haut { transform: rotate(180deg); }
+.attente-lancement { text-align: center; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--os-2); margin: 6px 0; }
+.alerte-reseau { margin: 8px 0; padding: 10px 12px; border-radius: 10px; border: 1.5px solid color-mix(in srgb, var(--vermillon) 70%, transparent); background: color-mix(in srgb, var(--vermillon) 12%, #000); font-size: 14.5px; }
+.bandeau-alerte { margin: 0 14px 6px; flex: none; }
+.puce-reseau { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 10px; border-radius: 18px; border: 1.5px solid color-mix(in srgb, var(--vert) 70%, transparent); color: var(--os); font-weight: 700; font-size: 14px; letter-spacing: .06em; flex: none; }
+.puce-reseau .picto { width: 18px; height: 18px; color: var(--vert); }
+.puce-reseau.alerte { border-color: var(--vermillon); }
+.puce-reseau.alerte .picto { color: var(--vermillon); }
+.demande.attente-autre { border-style: dashed; }
+.demande.attente-autre h3 { font-style: italic; }
 </style>
 </head>
 <body>
@@ -2103,6 +2143,246 @@ function sonPourEvenements(evenements) {
 return { sonsActifs, basculerSons, sons, sonPourEvenements };
 })();
 
+const __firebase = (() => {
+// Configuration Firebase pour le jeu en réseau (voir GUIDE-RESEAU.md).
+//
+// Colle ici l'objet « firebaseConfig » donné par la console Firebase, par exemple :
+//
+// const FIREBASE = {
+//   apiKey: 'AIza…',
+//   authDomain: 'jeu-de-l-oie.firebaseapp.com',
+//   databaseURL: 'https://jeu-de-l-oie-default-rtdb.europe-west1.firebasedatabase.app',
+//   projectId: 'jeu-de-l-oie',
+//   appId: '1:…:web:…',
+// };
+//
+// Ces clés ne sont pas des secrets : elles identifient le projet, et ce sont les règles de la base
+// qui décident de ce qui est permis. Laisse `null` tant que Firebase n'est pas configuré.
+
+const FIREBASE = {
+
+  apiKey: "AIzaSyC5GqurmDKfGJcNt4Iu6XaMl8DNrmc5VNs",
+
+  authDomain: "jeu-de-l-oie-75882.firebaseapp.com",
+
+  databaseURL: "https://jeu-de-l-oie-75882-default-rtdb.europe-west1.firebasedatabase.app",
+
+  projectId: "jeu-de-l-oie-75882",
+
+  storageBucket: "jeu-de-l-oie-75882.firebasestorage.app",
+
+  messagingSenderId: "133345898619",
+
+  appId: "1:133345898619:web:632768189dc89a19a8f2de"
+
+};
+
+
+return { FIREBASE };
+})();
+
+const __reseau = (() => {
+// Jeu en réseau : liaison entre les téléphones d'une même table.
+//
+// Principe : le téléphone HÔTE fait tourner le moteur, comme en solo. Les INVITÉS lui envoient
+// leurs actions ; l'hôte les vérifie, les joue, puis publie le nouvel état à tout le monde.
+//
+// Données échangées (sous parties/CODE/) :
+//   salon    JSON écrit par l'hôte : { statut: 'salon' | 'jeu', hote, joueurs: [...], proprietaires }
+//   etat     écrit par l'hôte : { seq, json (état du moteur), act, evs } après chaque action
+//   actions  file où les invités poussent { appareil, json } ; l'hôte les lit puis les efface
+//   hote     présence de l'hôte (true / false)
+// Tout est stocké en texte JSON : la base ne garde ni les tableaux vides ni les valeurs nulles.
+//
+// Deux relais possibles : Firebase Realtime Database (le vrai), ou un relais local entre onglets
+// d'un même navigateur (adresse avec ?reseau=local), qui sert aux tests sans internet.
+
+const { FIREBASE } = __firebase;
+
+const VERSION_FIREBASE = '12.11.0';
+const LETTRES = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sans I ni O, faciles à confondre
+
+const modeTestReseau = () => {
+  try { return new URLSearchParams(location.search).get('reseau') === 'local'; } catch { return false; }
+};
+const reseauConfigure = () => !!FIREBASE || modeTestReseau();
+
+function nouveauCode() {
+  let c = '';
+  for (let i = 0; i < 4; i++) c += LETTRES[Math.floor(Math.random() * LETTRES.length)];
+  return c;
+}
+const codeValide = (c) => new RegExp(`^[${LETTRES}]{4}$`).test(c);
+const normaliserCode = (c) => String(c ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+
+// ---------------------------------------------------------------------------
+// Relais
+// ---------------------------------------------------------------------------
+
+let transport = null;
+
+async function connecter() {
+  if (transport) return transport;
+  if (modeTestReseau()) transport = relaisLocal();
+  else if (FIREBASE) transport = await relaisFirebase();
+  else throw new Error('Le jeu en réseau n’est pas encore configuré.');
+  return transport;
+}
+
+async function relaisFirebase() {
+  const base = `https://www.gstatic.com/firebasejs/${VERSION_FIREBASE}`;
+  const appli = await import(`${base}/firebase-app.js`);
+  const db = await import(`${base}/firebase-database.js`);
+  const app = appli.getApps().length ? appli.getApp() : appli.initializeApp(FIREBASE);
+  const bd = db.getDatabase(app);
+  const r = (chemin) => db.ref(bd, chemin);
+  return {
+    ecrire: (c, v) => db.set(r(c), v),
+    lire: async (c) => (await db.get(r(c))).val(),
+    pousser: (c, v) => db.push(r(c), v),
+    supprimer: (c) => db.remove(r(c)),
+    ecouter: (c, cb) => db.onValue(r(c), (s) => cb(s.val())),
+    ecouterAjouts: (c, cb) => db.onChildAdded(r(c), (s) => cb(s.key, s.val())),
+    surDeconnexion: (c, v) => db.onDisconnect(r(c)).set(v),
+    connexion: (cb) => db.onValue(r('.info/connected'), (s) => cb(!!s.val())),
+  };
+}
+
+// Relais de test : chaque chemin est une clé du stockage du navigateur ; l'événement « storage »
+// prévient les autres onglets. Même interface que Firebase.
+function relaisLocal() {
+  const PRE = 'reseau-test:';
+  const ecouteurs = new Set();
+  const lireCle = (cle) => {
+    const t = localStorage.getItem(cle);
+    return t == null ? null : JSON.parse(t);
+  };
+  const prevenir = (chemin, valeur) => {
+    for (const e of ecouteurs) {
+      if (e.ajouts) {
+        if (valeur != null && chemin.startsWith(`${e.chemin}/`)) e.cb(chemin.slice(e.chemin.length + 1), valeur);
+      } else if (e.chemin === chemin) e.cb(valeur);
+    }
+  };
+  window.addEventListener('storage', (ev) => {
+    if (!ev.key?.startsWith(PRE)) return;
+    prevenir(ev.key.slice(PRE.length), ev.newValue == null ? null : JSON.parse(ev.newValue));
+  });
+  const ecrire = async (c, v) => {
+    if (v == null) localStorage.removeItem(PRE + c);
+    else localStorage.setItem(PRE + c, JSON.stringify(v));
+    setTimeout(() => prevenir(c, v ?? null), 0);
+  };
+  return {
+    ecrire,
+    lire: async (c) => lireCle(PRE + c),
+    pousser: async (c, v) => {
+      const cle = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+      await ecrire(`${c}/${cle}`, v);
+      return cle;
+    },
+    supprimer: async (c) => {
+      for (const k of Object.keys(localStorage)) {
+        if (k === PRE + c || k.startsWith(`${PRE + c}/`)) {
+          localStorage.removeItem(k);
+          setTimeout(() => prevenir(k.slice(PRE.length), null), 0);
+        }
+      }
+    },
+    ecouter: (c, cb) => {
+      const e = { chemin: c, cb };
+      ecouteurs.add(e);
+      setTimeout(() => cb(lireCle(PRE + c)), 0);
+      return () => ecouteurs.delete(e);
+    },
+    ecouterAjouts: (c, cb) => {
+      const e = { chemin: c, cb, ajouts: true };
+      ecouteurs.add(e);
+      setTimeout(() => {
+        for (const k of Object.keys(localStorage).sort()) {
+          if (k.startsWith(`${PRE + c}/`)) cb(k.slice(PRE.length + c.length + 1), lireCle(k));
+        }
+      }, 0);
+      return () => ecouteurs.delete(e);
+    },
+    surDeconnexion: async () => {},
+    connexion: (cb) => { setTimeout(() => cb(true), 0); return () => {}; },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Session réseau de ce téléphone (gardée pour se reconnecter après un rechargement)
+// ---------------------------------------------------------------------------
+
+// En mode test, plusieurs onglets jouent le rôle de plusieurs téléphones : chacun garde sa session à part.
+const memoire = () => (modeTestReseau() ? sessionStorage : localStorage);
+const CLE_SESSION = 'loie-ivre/session-reseau';
+const CLE_APPAREIL = 'loie-ivre/appareil';
+
+function identifiantAppareil() {
+  try {
+    let id = memoire().getItem(CLE_APPAREIL);
+    if (!id) {
+      id = `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+      memoire().setItem(CLE_APPAREIL, id);
+    }
+    return id;
+  } catch {
+    return `a${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+function lireSession() {
+  try { return JSON.parse(memoire().getItem(CLE_SESSION)) ?? null; } catch { return null; }
+}
+function ecrireSession(session) {
+  try {
+    if (session) memoire().setItem(CLE_SESSION, JSON.stringify(session));
+    else memoire().removeItem(CLE_SESSION);
+  } catch { /* rien */ }
+}
+
+// ---------------------------------------------------------------------------
+// Qui a le droit de faire quoi
+// ---------------------------------------------------------------------------
+
+// Téléphone qui joue pour ce joueur (par défaut celui de l'hôte)
+const proprietaire = (salon, joueurId) => salon?.proprietaires?.[joueurId] ?? salon?.hote;
+
+// Joueur qui doit répondre à la demande en cours
+function repondant(etat) {
+  const at = etat?.attente;
+  if (!at) return null;
+  return at.type === 'lancerDe' ? at.lanceur : at.acteur;
+}
+
+// L'hôte peut tout faire. Un invité ne joue que ses propres joueurs, peut faire boire quelqu'un
+// (gages, règles oubliées) et ajouter une règle ; annuler et gérer les joueurs restent à l'hôte.
+function peutAgir({ etat, salon, appareil, act }) {
+  if (appareil === salon?.hote) return true;
+  const aMoi = (id) => id != null && proprietaire(salon, id) === appareil;
+  switch (act?.type) {
+    case 'LANCER': return !etat.attente && aMoi(etat.ordre[etat.indexCourant]);
+    case 'REPONDRE':
+    case 'LANCER_DE':
+    case 'CHRONO_LANCER':
+    case 'CHRONO_FIN': return aMoi(repondant(etat));
+    case 'BOIRE':
+    case 'AJOUTER_REGLE': return true;
+    case 'UTILISER_POUVOIR': return aMoi(etat.pouvoirs.find((p) => p.id === act.pouvoirId)?.joueurId);
+    default: return false;
+  }
+}
+
+// État envoyé sur le réseau : sans les copies d'annulation (réservées à l'hôte) et avec un historique court.
+function etatPourReseau(etat) {
+  const { annulations, ...reste } = etat;
+  return { ...reste, annulations: [], historique: etat.historique.slice(-10) };
+}
+
+return { modeTestReseau, reseauConfigure, nouveauCode, codeValide, normaliserCode, connecter, identifiantAppareil, lireSession, ecrireSession, proprietaire, repondant, peutAgir, etatPourReseau };
+})();
+
 const __ui = (() => {
 // Interface du jeu de l'oie. Tout l'affichage est reconstruit à partir de `etat` (moteur)
 // et de `ui` (ce qui est propre à l'écran : carte ouverte, panneau, saisies en cours).
@@ -2114,6 +2394,10 @@ const {
 const { vignetteSVG } = __vignettes;
 const { ANIMAUX, animalDe, jetonSVG } = __animaux;
 const { sons, sonsActifs, basculerSons, sonPourEvenements } = __sons;
+const {
+  connecter, reseauConfigure, modeTestReseau, nouveauCode, codeValide, normaliserCode, identifiantAppareil,
+  lireSession, ecrireSession, proprietaire, repondant, peutAgir, etatPourReseau,
+} = __reseau;
 
 const CLE_PARTIE = 'loie-ivre/partie';
 const CLE_JOUEURS = 'loie-ivre/joueurs';
@@ -2141,7 +2425,7 @@ function chargerConfig() {
 }
 
 function sauver() {
-  if (etat) stockage.ecrire(CLE_PARTIE, serialiser(etat));
+  if (etat && multi?.role !== 'invite') stockage.ecrire(CLE_PARTIE, serialiser(etat));
 }
 
 // ---------------------------------------------------------------------------
@@ -2218,6 +2502,7 @@ function remiseASaisie() {
   ui.texte = '';
   ui.chronoDebut = null;
   ui.chronoVus = 0;
+  ui.forcer = false;
 }
 
 const positionAffichee = (id) => ui.positions[id] ?? joueur(etat, id).position;
@@ -2233,19 +2518,95 @@ function retenirMouvements(evenements, deja = null) {
   }
 }
 
-// Joue une action du moteur ; affiche l'erreur éventuelle sans planter.
-function jouer(act) {
+// ---------------------------------------------------------------------------
+// Jouer une action : par le moteur de ce téléphone (solo ou hôte), ou en l'envoyant à l'hôte (invité)
+// ---------------------------------------------------------------------------
+
+// Session réseau : { role: 'hote' | 'invite', code, appareil, salon, seq, relais, desabonner, hoteEnLigne }
+let multi = null;
+const estHote = () => multi?.role === 'hote';
+const estInvite = () => multi?.role === 'invite';
+// Ce joueur est-il joué sur ce téléphone ? (toujours vrai en solo)
+const aMoi = (joueurId) => !multi || (joueurId != null && proprietaire(multi.salon, joueurId) === multi.appareil);
+// Les réactions à l'écran (dé, déplacements, carte) se jouent l'une après l'autre.
+let fileReactions = Promise.resolve();
+const enFile = (tache) => { fileReactions = fileReactions.then(tache).catch((e) => console.error(e)); return fileReactions; };
+
+// Renvoie true si l'action est partie (ou a été jouée), false si elle est refusée.
+function envoyer(act) {
+  if (estInvite()) {
+    if (!etat || !peutAgir({ etat, salon: multi.salon, appareil: multi.appareil, act })) {
+      toast('Ce n’est pas à ce téléphone de jouer.');
+      return false;
+    }
+    multi.relais.pousser(chemin('actions'), { appareil: multi.appareil, json: JSON.stringify(act) });
+    return true;
+  }
+  let r;
   try {
-    const r = action(etat, act, { maintenant: Date.now() });
-    etat = r.etat;
-    sauver();
-    return r.evenements;
+    r = action(etat, act, { maintenant: Date.now() });
   } catch (e) {
     if (e instanceof ErreurJeu) {
       toast(e.message);
-      return null;
+      return false;
     }
     throw e;
+  }
+  etat = r.etat;
+  sauver();
+  if (estHote()) publierEtat(act, r.evenements);
+  enFile(() => reagir(act, r.evenements));
+  return true;
+}
+
+// Ce que l'écran montre après une action, qu'elle vienne de ce téléphone ou d'un autre.
+async function reagir(act, evs) {
+  switch (act?.type) {
+    case 'LANCER':
+      return afficherLancer(evs);
+    case 'REPONDRE':
+    case 'LANCER_DE':
+    case 'CHRONO_LANCER':
+    case 'CHRONO_FIN':
+      if (ui.carte) ui.carte.evenements.push(...evs);
+      else {
+        ouvrirCarteDepuisHistorique();
+        ui.carte.vus = Math.max(0, ui.carte.evenements.length - evs.length);
+        ui.carte.entree = true;
+      }
+      retenirMouvements(evs);
+      sonPourEvenements(evs);
+      if (etat.attente?.type !== 'chrono' || act.type !== 'CHRONO_LANCER') remiseASaisie();
+      render();
+      return undefined;
+    case 'ANNULER':
+      ui.carte = null;
+      ui.positions = {};
+      ui.mouvements = [];
+      ui.centrer = true;
+      remiseASaisie();
+      if (etat.attente) ouvrirCarteDepuisHistorique();
+      render();
+      toast('Coup annulé.');
+      return undefined;
+    case 'BOIRE':
+    case 'UTILISER_POUVOIR':
+      render();
+      sonPourEvenements(evs);
+      toast(evs.at(-1)?.msg ?? '');
+      return undefined;
+    case 'AJOUTER_JOUEUR':
+      render();
+      toast(evs.at(-1)?.msg ?? '');
+      return undefined;
+    case 'RETIRER_JOUEUR':
+      ui.centrer = true;
+      render();
+      toast(evs.find((e) => e.type === 'depart')?.msg ?? '');
+      return undefined;
+    default:
+      render();
+      return undefined;
   }
 }
 
@@ -2397,10 +2758,91 @@ function accueilHTML() {
     <div class="pied-accueil">
       <button class="btn btn-principal btn-geant btn-large" data-a="demarrer">C'est parti !</button>
       ${etat && !etat.gagnant ? '<button class="btn btn-large" data-a="reprendre">Reprendre la partie en cours</button>' : ''}
+    </div>
+    <h2 class="section-titre">À plusieurs téléphones</h2>
+    <div class="aide">Chacun joue sur son téléphone, tout le monde voit le plateau. Il faut une connexion internet.</div>
+    <div class="deux-boutons">
+      <button class="btn btn-large" data-a="creerReseau">${picto('gens')} Créer une partie</button>
+      <button class="btn btn-large" data-a="rejoindreReseau">${picto('fleche')} Rejoindre</button>
+    </div>
+    <div class="pied-accueil">
       ${boutonInstallerHTML()}
     </div>
     <div class="mention">Jeu pour adultes. À consommer avec modération, et on ne prend pas le volant après.</div>
   </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Écrans du jeu en réseau
+// ---------------------------------------------------------------------------
+
+function rejoindreHTML() {
+  return `
+  <div class="accueil">
+    <div class="logo">${oieSVG('logo-oie')}<h1>Rejoindre</h1><div class="bulles">Tape le code affiché sur le téléphone de l’hôte.</div></div>
+    <input class="saisie-code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"
+      placeholder="CODE" value="${esc(ui.codeSaisi ?? '')}" data-saisie="code" enterkeyhint="go">
+    <div class="pied-accueil">
+      <button class="btn btn-principal btn-geant btn-large" data-a="validerCode">Rejoindre la partie</button>
+      <button class="btn btn-fantome btn-large" data-a="versAccueilSimple">Retour</button>
+    </div>
+  </div>`;
+}
+
+function ligneJoueurSalon(j, i, n) {
+  const chezMoi = j.appareil === multi.appareil;
+  const ou = chezMoi ? 'sur ce téléphone' : j.appareil === multi.salon.hote ? 'chez l’hôte' : 'sur son téléphone';
+  const ctrl = estHote()
+    ? `<button class="mini" data-a="monterJoueur" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">${picto('bas', 'picto haut')}</button>
+       <button class="mini" data-a="descendreJoueur" data-i="${i}" ${i === n - 1 ? 'disabled' : ''} aria-label="Descendre">${picto('bas')}</button>
+       <button class="mini" data-a="retirerJoueurSalon" data-i="${i}" aria-label="Retirer">${picto('croix')}</button>`
+    : chezMoi && multi.salon.statut === 'salon' ? `<button class="mini" data-a="quitterSalon" data-cle="${esc(j.cle)}" aria-label="Retirer">${picto('croix')}</button>` : '';
+  return `<div class="ligne-salon"><span class="jeton-salon">${jetonSVG(j.couleur, animalDe(j, i))}</span>
+    <span class="nom-salon">${esc(j.nom)}<small>${ou}</small></span>${ctrl}</div>`;
+}
+
+function salonHTML() {
+  const js = joueursDuSalon();
+  const enJeu = multi.salon.statut === 'jeu';
+  const mesJoueurs = js.filter((j) => j.appareil === multi.appareil);
+  if (estHote()) preparerQR();
+  const qr = estHote()
+    ? `<div class="qr">${ui.qrSvg ?? `<span class="qr-vide">${modeTestReseau() ? 'QR code (en ligne seulement)' : 'QR code…'}</span>`}</div>`
+    : '';
+  let bas;
+  if (estHote()) {
+    bas = `<button class="btn btn-fantome btn-large" data-a="ajouterJoueurReseau" ${js.length >= MAX_JOUEURS ? 'disabled' : ''}>${picto('plus')} Ajouter un joueur sur ce téléphone</button>
+      <button class="btn btn-principal btn-geant btn-large" data-a="lancerReseau" ${js.length >= MIN_JOUEURS ? '' : 'disabled'}>C'est parti !</button>
+      <button class="btn btn-fantome btn-large" data-a="fermerReseau">Fermer la partie</button>`;
+  } else if (enJeu) {
+    bas = `<p class="aide">La partie a déjà commencé.</p>
+      ${mesJoueurs.length ? '' : `<button class="btn btn-principal btn-large" data-a="ajouterJoueurReseau">${picto('plus')} Entrer dans la partie</button>`}
+      <button class="btn btn-large" data-a="regarder">Regarder la partie</button>
+      <button class="btn btn-fantome btn-large" data-a="quitterReseauBouton">Quitter</button>`;
+  } else {
+    bas = `<p class="attente-lancement">${mesJoueurs.length ? 'En attente du lancement par l’hôte…' : 'Ajoute ton joueur pour participer.'}</p>
+      <button class="btn ${mesJoueurs.length ? 'btn-fantome' : 'btn-principal'} btn-large" data-a="ajouterJoueurReseau" ${js.length >= MAX_JOUEURS ? 'disabled' : ''}>${picto('plus')} ${mesJoueurs.length ? 'Ajouter un autre joueur sur ce téléphone' : 'Ajouter mon joueur'}</button>
+      <button class="btn btn-fantome btn-large" data-a="quitterReseauBouton">Quitter</button>`;
+  }
+  const horsLigne = estInvite() && !multi.hoteEnLigne ? '<p class="alerte-reseau">L’hôte n’est plus connecté. La partie reprendra quand il rouvrira le jeu.</p>' : '';
+  return `
+  <div class="accueil salon">
+    <div class="entete-salon"><h1>${estHote() ? 'Ta partie en réseau' : 'Partie en réseau'}</h1></div>
+    <div class="code-salon"><span>Code de la partie</span><b>${multi.code}</b></div>
+    ${qr}
+    ${estHote() ? '<p class="aide centre">Sur les autres téléphones : ouvrir le jeu, toucher « Rejoindre une partie » et taper ce code, ou scanner le QR code.</p>' : ''}
+    ${horsLigne}
+    <h2 class="section-titre">Joueurs <span>${js.length} sur ${MAX_JOUEURS}</span></h2>
+    ${estHote() ? '<div class="aide">Dans l’ordre où vous êtes assis autour de la table.</div>' : ''}
+    <div class="liste-salon">${js.length ? js.map((j, i) => ligneJoueurSalon(j, i, js.length)).join('') : '<p class="aide">Personne pour l’instant.</p>'}</div>
+    <div class="pied-accueil">${bas}</div>
+  </div>`;
+}
+
+function indicateurReseauHTML() {
+  if (!multi) return '';
+  const alerte = estInvite() && !multi.hoteEnLigne;
+  return `<button class="puce-reseau${alerte ? ' alerte' : ''}" data-a="infosReseau" aria-label="Partie en réseau">${picto('gens')}<span>${multi.code}</span></button>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -2417,9 +2859,11 @@ function jeuHTML() {
         <div class="petit">${p.bloque ? `Bloqué sur la case ${p.bloque}` : 'Au tour de'}</div>
         <div class="nom">${esc(p.nom)}</div>
       </div>
+      ${indicateurReseauHTML()}
       <button class="btn-rond" data-a="historique" aria-label="Historique">${picto('historique')}</button>
       <button class="btn-rond" data-a="menu" aria-label="Menu">${picto('menu')}</button>
     </header>
+    ${estInvite() && !multi.hoteEnLigne ? '<div class="alerte-reseau bandeau-alerte">L’hôte n’est plus connecté : la partie reprendra quand il rouvrira le jeu.</div>' : ''}
     <div class="bandeau">${puceJoueursHTML()}</div>
     <div class="bandeau">${puceReglesHTML()}</div>
     <main class="plateau"><div class="planche">
@@ -2429,7 +2873,7 @@ function jeuHTML() {
     </div></main>
     ${rappelsHTML(p)}
     <footer class="barre">
-      <button class="btn-rond" data-a="annuler" aria-label="Annuler le dernier coup" ${etat.annulations.length ? '' : 'disabled'}>${picto('annuler')}</button>
+      ${estInvite() ? '' : `<button class="btn-rond" data-a="annuler" aria-label="Annuler le dernier coup" ${etat.annulations.length ? '' : 'disabled'}>${picto('annuler')}</button>`}
       ${boutonPrincipalHTML(p)}
     </footer>
   </div>`;
@@ -2457,7 +2901,16 @@ function rappelsHTML(p) {
 }
 
 function boutonPrincipalHTML(p) {
-  if (etat.attente) return '<button class="btn btn-principal btn-geant" data-a="reouvrir">Reprendre le tour</button>';
+  if (etat.attente) {
+    const r = repondant(etat);
+    return aMoi(r) ? '<button class="btn btn-principal btn-geant" data-a="reouvrir">Reprendre le tour</button>'
+      : `<button class="btn btn-geant" data-a="reouvrir">${esc(joueur(etat, r).nom)} joue…</button>`;
+  }
+  if (!aMoi(p.id)) {
+    return estHote()
+      ? `<button class="btn btn-geant" data-a="lancer">Lancer pour ${esc(p.nom)}</button>`
+      : `<button class="btn btn-geant" disabled>Au tour de ${esc(p.nom)}</button>`;
+  }
   if (p.bloque) return `<button class="btn btn-principal btn-geant" data-a="lancer">${picto('chrono')} Retenter ${esc(CASES[p.bloque].nom)}</button>`;
   return `<button class="btn btn-principal btn-geant" data-a="lancer">${picto('de')} Lancer le dé</button>`;
 }
@@ -2583,6 +3036,11 @@ function boutonsJoueursHTML(candidats, action, selection = [], info = () => '') 
 }
 
 function demandeHTML(at) {
+  const resp = repondant(etat);
+  if (multi && !aMoi(resp) && !ui.forcer) {
+    return `<div class="demande attente-autre"><h3>${nomJ(resp)} joue sur son téléphone…</h3><div class="sous">${esc(at.raison)}</div>
+      ${estHote() ? '<button class="btn btn-fantome btn-large" data-a="forcer">Répondre à sa place</button>' : ''}</div>`;
+  }
   const qui = nomJ(at.acteur);
   switch (at.type) {
     case 'choixJoueurs': {
@@ -2682,8 +3140,9 @@ function victoireHTML() {
     <div class="sous">Case 83 atteinte : tout le monde finit son verre !</div>
     ${palmaresHTML()}
     <div class="actions">
+      ${estInvite() ? '<p class="attente-lancement">L’hôte peut lancer une revanche.</p><button class="btn btn-large" data-a="quitterReseauBouton">Quitter la partie</button>' : `
       <button class="btn btn-principal btn-geant btn-large" data-a="revanche">Revanche, mêmes joueurs</button>
-      <button class="btn btn-large" data-a="versAccueil">Changer les joueurs</button>
+      <button class="btn btn-large" data-a="${estHote() ? 'retourSalon' : 'versAccueil'}">Changer les joueurs</button>`}
     </div>
   </div>`;
 }
@@ -2789,7 +3248,7 @@ function feuilleHTML() {
         <div class="menu">
           ${boutonsRapidesHTML(r)}
           <button class="btn btn-large" data-a="faireBoire" data-raison="${esc(r.nom)}">Quelqu'un a oublié la règle</button>
-          <button class="btn btn-fantome btn-large" data-a="retirerRegle" data-id="${r.id}">Retirer cette règle</button>
+          ${estInvite() ? '' : `<button class="btn btn-fantome btn-large" data-a="retirerRegle" data-id="${r.id}">Retirer cette règle</button>`}
           <button class="btn btn-large" data-a="fermerFeuille">Fermer</button>
         </div>`;
       break;
@@ -2811,7 +3270,7 @@ function feuilleHTML() {
       h = `<h2>${esc(p.nom)}</h2><p class="muet">${pastille(p.joueurId)} ${nomJ(p.joueurId)}, une seule fois</p>
         <p class="texte">${esc(CASES[p.case].texte)}</p>
         <div class="sous muet" style="margin-bottom:10px">Qui boit les ${gorgees(p.n)} ?</div>
-        ${boutonsJoueursHTML(etat.ordre.filter((id) => id !== p.joueurId), 'utiliserPouvoir')}
+        ${aMoi(p.joueurId) || estHote() ? boutonsJoueursHTML(etat.ordre.filter((id) => id !== p.joueurId), 'utiliserPouvoir') : `<p class="muet">${nomJ(p.joueurId)} l’utilise depuis son téléphone.</p>`}
         <div class="actions"><button class="btn btn-large" data-a="fermerFeuille">Plus tard</button></div>`;
       break;
     }
@@ -2875,14 +3334,16 @@ function feuilleHTML() {
     }
     case 'menu':
       h = `<h2>Menu</h2><div class="menu">
-        <button class="btn btn-large" data-a="annuler" ${etat.annulations.length ? '' : 'disabled'}>${picto('annuler')} Annuler le dernier coup</button>
-        <button class="btn btn-large" data-a="gererJoueurs">${picto('gens')} Arrivées et départs</button>
+        ${estInvite() ? '' : `<button class="btn btn-large" data-a="annuler" ${etat.annulations.length ? '' : 'disabled'}>${picto('annuler')} Annuler le dernier coup</button>
+        <button class="btn btn-large" data-a="gererJoueurs">${picto('gens')} Arrivées et départs</button>`}
         <button class="btn btn-large" data-a="faireBoire" data-raison="Gage">${picto('chope')} Faire boire quelqu'un</button>
         <button class="btn btn-large" data-a="nouvelleRegle">${picto('parchemin')} Ajouter une règle</button>
         <button class="btn btn-large" data-a="basculerSons">${picto(sonsActifs() ? 'son' : 'muet')} Sons : ${sonsActifs() ? 'activés' : 'coupés'}</button>
         <button class="btn btn-large" data-a="legende">${picto('point')} Légende du plateau</button>
         ${boutonInstallerHTML('btn btn-large')}
-        <button class="btn btn-fantome btn-large" data-a="nouvellePartie">Nouvelle partie</button>
+        ${multi ? `<button class="btn btn-fantome btn-large" data-a="infosReseau">${picto('gens')} Partie en réseau (${multi.code})</button>`
+          : `<button class="btn btn-large" data-a="versAccueilSimple">${picto('fleche')} Accueil (la partie est gardée)</button>
+        <button class="btn btn-fantome btn-large" data-a="nouvellePartie">Nouvelle partie</button>`}
         <button class="btn btn-large" data-a="fermerFeuille">Fermer</button></div>`;
       break;
     case 'legende':
@@ -2890,6 +3351,37 @@ function feuilleHTML() {
         <div class="cat-${k}"><span class="carre">${picto(v.ico)}</span>${v.label}</div>`).join('')}</div>
         <p class="muet">Touche une case pour lire son effet. La toile marque la case où se tient un joueur qui a Maexxna.</p>
         <button class="btn btn-large" data-a="fermerFeuille">Fermer</button>`;
+      break;
+    case 'reseau': {
+      if (!multi) return '';
+      if (estHote()) preparerQR();
+      const qr = estHote() ? `<div class="qr petit-qr">${ui.qrSvg ?? ''}</div>` : '';
+      h = `<h2>Partie en réseau</h2>
+        <div class="code-salon"><span>Code de la partie</span><b>${multi.code}</b></div>${qr}
+        <p class="muet">${estHote() ? 'Ce téléphone est l’hôte : il doit rester allumé avec le jeu ouvert. Les autres peuvent rejoindre avec le code, même en cours de partie.' : multi.hoteEnLigne ? 'Connecté à la partie de l’hôte.' : 'L’hôte n’est plus connecté pour l’instant.'}</p>
+        <div class="liste-salon">${joueursDuSalon().filter((j) => !etat || etat.ordre.includes(j.cle) || multi.salon.statut !== 'jeu').map((j, i) => ligneJoueurSalon({ ...j }, i, 0).replace(/<button class="mini"[\s\S]*?<\/button>/g, '')).join('')}</div>
+        <div class="menu">
+          ${estHote() ? '<button class="btn btn-rose btn-large" data-a="fermerReseau">Fermer la partie en réseau</button>' : '<button class="btn btn-rose btn-large" data-a="quitterReseauBouton">Quitter la partie</button>'}
+          <button class="btn btn-large" data-a="fermerFeuille">Fermer</button>
+        </div>`;
+      break;
+    }
+    case 'joueurReseau': {
+      const pris = apparencesPrises();
+      h = `<h2>${estHote() ? 'Joueur sur ce téléphone' : 'Ton joueur'}</h2>
+        <div class="ligne-joueur" style="margin-top:12px">
+          <span class="choix-couleur">${jetonSVG(f.couleur, animalDe(f))}</span>
+          <input type="text" maxlength="16" placeholder="Prénom" value="${esc(f.nom)}" data-saisie="nomReseau" autocomplete="off">
+        </div>
+        ${choixApparenceHTML(f.couleur, f.animal, pris.couleurs, pris.animaux, 'couleurReseau', 'animalReseau')}
+        <div class="actions deux"><button class="btn btn-fantome" data-a="fermerFeuille">Annuler</button>
+          <button class="btn btn-principal" data-a="validerJoueurReseau">${estHote() ? 'Ajouter' : 'Rejoindre'}</button></div>`;
+      break;
+    }
+    case 'reseauNonConfigure':
+      h = `<h2>Jeu en réseau</h2><p class="texte">Le jeu en réseau n’est pas encore configuré.</p>
+        <p class="muet">Il faut créer un projet Firebase (gratuit) et coller sa configuration dans <b>src/firebase.js</b>, puis remettre le jeu en ligne. La marche à suivre est dans GUIDE-RESEAU.md.</p>
+        <button class="btn btn-large" data-a="fermerFeuille">Compris</button>`;
       break;
     case 'installer': {
       const etapes = estIOS()
@@ -2933,7 +3425,10 @@ function render() {
   const defilementCarte = ancienneCarte?.scrollTop;
 
   let h;
-  if (ui.ecran === 'accueil' || !etat) h = accueilHTML();
+  if (ui.ecran === 'rejoindre') h = rejoindreHTML();
+  else if (ui.ecran === 'salon' && multi) h = salonHTML();
+  else if (multi && !etat) h = multi ? salonHTML() : accueilHTML();
+  else if (ui.ecran === 'accueil' || !etat) h = accueilHTML();
   else if (etat.gagnant && !ui.carte) h = victoireHTML();
   else h = jeuHTML();
   if (ui.carte && etat) h += carteHTML();
@@ -3044,15 +3539,37 @@ async function animerDeplacement(d) {
   }
 }
 
+// Dé qui roule, pion qui avance, puis la carte de la case.
+async function afficherLancer(evs) {
+  const idLanceur = evs.find((e) => (e.type === 'de' && e.raison === 'deplacement') || e.type === 'defi')?.joueurId;
+  const p = joueur(etat, idLanceur ?? joueurCourant(etat).id);
+  remiseASaisie();
+  ui.positions = {};
+  ui.mouvements = [];
+  const deMarche = evs.find((e) => e.type === 'de' && e.raison === 'deplacement');
+  const premier = deMarche ? evs.find((e) => e.type === 'deplacement' && e.joueurId === p.id) : null;
+  retenirMouvements(evs, premier);
+  if (premier) {
+    ui.positions[p.id] = premier.de;
+    ui.tourAffiche = p.id;
+    debuterAnimation();
+    await animerDe(p.id, deMarche.valeur);
+    await animerDeplacement(premier);
+    finirAnimation();
+    ui.tourAffiche = null;
+    ui.saut = null;
+    if (!ui.mouvements.some((m) => m.joueurId === p.id)) delete ui.positions[p.id];
+    else ui.positions[p.id] = premier.vers;
+  }
+  ui.carte = { joueurId: p.id, evenements: evs, vus: 0, entree: true };
+  render();
+  sons.carte();
+  setTimeout(() => sonPourEvenements(evs), 300);
+}
+
 // Envoie une action liée à la carte ouverte et ajoute ses événements au journal de la carte.
 function repondreAvec(act) {
-  const evs = jouer(act);
-  if (!evs) return render();
-  ui.carte?.evenements.push(...evs);
-  retenirMouvements(evs);
-  sonPourEvenements(evs);
-  if (etat.attente?.type !== 'chrono' || act.type !== 'CHRONO_LANCER') remiseASaisie();
-  render();
+  if (!envoyer(act)) render();
 }
 
 // ---------------------------------------------------------------------------
@@ -3077,6 +3594,272 @@ const peutInstaller = () => enLigne && !estInstallee();
 
 function boutonInstallerHTML(classe = 'btn btn-fantome btn-large') {
   return peutInstaller() ? `<button class="${classe}" data-a="installer">${picto('telephone')} Installer sur ce téléphone</button>` : '';
+}
+
+// ---------------------------------------------------------------------------
+// Jeu en réseau : un téléphone hôte, les autres rejoignent avec un code
+// ---------------------------------------------------------------------------
+
+const chemin = (fin) => `parties/${multi.code}${fin ? `/${fin}` : ''}`;
+const joueursDuSalon = () => multi?.salon?.joueurs ?? [];
+const urlRejoindre = (code) => `${location.origin}${location.pathname}?rejoindre=${code}${modeTestReseau() ? '&reseau=local' : ''}`;
+
+function publierSalon() {
+  if (estHote()) multi.relais.ecrire(chemin('salon'), JSON.stringify(multi.salon));
+}
+
+function publierEtat(act = null, evs = []) {
+  if (!estHote()) return;
+  multi.seq += 1;
+  multi.relais.ecrire(chemin('etat'), etat
+    ? { seq: multi.seq, json: JSON.stringify(etatPourReseau(etat)), act: JSON.stringify(act), evs: JSON.stringify(evs) }
+    : { seq: multi.seq, json: 'null', act: 'null', evs: '[]' });
+  if (etat && !etat.attente && !etat.tourEnCours) traiterArriveesEnAttente();
+}
+
+function arreterEcoutes() {
+  for (const f of multi?.desabonner ?? []) { try { f(); } catch { /* rien */ } }
+}
+
+// --- Hôte ---
+
+async function creerPartieReseau() {
+  let relais;
+  try { relais = await connecter(); } catch (e) { return toast(e.message); }
+  let code = nouveauCode();
+  for (let i = 0; i < 5 && (await relais.lire(`parties/${code}/salon`)); i++) code = nouveauCode();
+  const appareil = identifiantAppareil();
+  multi = { role: 'hote', code, appareil, relais, seq: 0, desabonner: [], traitees: new Set(), arrivees: [], hoteEnLigne: true,
+    salon: { statut: 'salon', hote: appareil, joueurs: [], proprietaires: {} } };
+  ecrireSession({ role: 'hote', code, appareil });
+  ecouterCommeHote();
+  publierSalon();
+  ui.ecran = 'salon';
+  ui.qrSvg = null;
+  render();
+  // le joueur de l'hôte, sur ce téléphone
+  actions.ajouterJoueurReseau();
+}
+
+function ecouterCommeHote() {
+  const { relais } = multi;
+  relais.ecrire(chemin('hote'), true);
+  relais.surDeconnexion(chemin('hote'), false);
+  multi.desabonner.push(relais.ecouterAjouts(chemin('actions'), (cle, val) => {
+    relais.supprimer(chemin(`actions/${cle}`));
+    if (!val || multi.traitees.has(cle)) return;
+    multi.traitees.add(cle);
+    let act;
+    try { act = JSON.parse(val.json); } catch { return; }
+    enFile(() => traiterActionInvite(val.appareil, act));
+  }));
+  multi.desabonner.push(relais.connexion((ok) => {
+    if (ok) relais.ecrire(chemin('hote'), true);
+  }));
+}
+
+// Couleur et animal libres si ceux demandés sont déjà pris
+function apparenceLibre(demande, pris) {
+  const couleur = pris.couleurs.includes(demande.couleur) ? (COULEURS.find((c) => !pris.couleurs.includes(c)) ?? demande.couleur) : demande.couleur;
+  const animal = pris.animaux.includes(demande.animal) ? animalLibre(pris.animaux) : demande.animal;
+  return { couleur, animal };
+}
+
+function apparencesPrises() {
+  if (multi?.salon?.statut === 'jeu' && etat) {
+    const js = joueursActifs(etat);
+    return { noms: js.map((j) => j.nom.toLowerCase()), couleurs: js.map((j) => j.couleur), animaux: js.map((j) => animalDe(j, etat.joueurs.indexOf(j)).id) };
+  }
+  const js = joueursDuSalon();
+  return { noms: js.map((j) => j.nom.toLowerCase()), couleurs: js.map((j) => j.couleur), animaux: js.map((j) => j.animal) };
+}
+
+// Ajoute un joueur au salon (ou à la partie en cours), joué sur le téléphone `appareil`
+function accueillirJoueur(appareil, demande) {
+  const nom = String(demande?.nom ?? '').trim().slice(0, 16);
+  const pris = apparencesPrises();
+  if (!nom || pris.noms.includes(nom.toLowerCase())) return false;
+  const { couleur, animal } = apparenceLibre(demande, pris);
+  if (multi.salon.statut === 'jeu') {
+    if (etat.ordre.length >= MAX_JOUEURS) return false;
+    if (etat.attente || etat.tourEnCours) {
+      multi.arrivees.push({ appareil, demande });
+      return true;
+    }
+    if (!envoyer({ type: 'AJOUTER_JOUEUR', nom, couleur, animal, apres: etat.ordre.at(-1) })) return false;
+    const nouveau = etat.ordre.find((id) => joueur(etat, id).nom === nom);
+    multi.salon.proprietaires[nouveau] = appareil;
+    multi.salon.joueurs.push({ cle: nouveau, nom, couleur, animal, appareil });
+  } else {
+    if (multi.salon.joueurs.length >= MAX_JOUEURS) return false;
+    multi.salon.joueurs.push({ cle: `${appareil}-${Date.now().toString(36)}`, nom, couleur, animal, appareil });
+  }
+  publierSalon();
+  render();
+  return true;
+}
+
+function traiterArriveesEnAttente() {
+  const enAttente = multi.arrivees.splice(0);
+  for (const a of enAttente) accueillirJoueur(a.appareil, a.demande);
+}
+
+function traiterActionInvite(appareil, act) {
+  if (!estHote()) return;
+  if (act.type === 'REJOINDRE') { accueillirJoueur(appareil, act.joueur); return; }
+  if (act.type === 'QUITTER_SALON') {
+    if (multi.salon.statut !== 'salon') return;
+    multi.salon.joueurs = multi.salon.joueurs.filter((j) => !(j.cle === act.cle && j.appareil === appareil));
+    publierSalon();
+    render();
+    return;
+  }
+  if (!etat || !peutAgir({ etat, salon: multi.salon, appareil, act })) return;
+  envoyer(act);
+}
+
+function lancerPartieReseau(liste, proprietaires) {
+  etat = creerPartie(liste.map(({ nom, couleur, animal }) => ({ nom, couleur, animal })));
+  multi.salon.proprietaires = {};
+  etat.ordre.forEach((id, i) => { if (proprietaires[i] && proprietaires[i] !== multi.appareil) multi.salon.proprietaires[id] = proprietaires[i]; });
+  multi.salon.joueurs = etat.ordre.map((id, i) => ({ cle: id, nom: liste[i].nom, couleur: liste[i].couleur, animal: liste[i].animal, appareil: proprietaires[i] ?? multi.appareil }));
+  multi.salon.statut = 'jeu';
+  sauver();
+  publierSalon();
+  publierEtat(null, []);
+  ui.ecran = 'jeu';
+  ui.carte = null;
+  ui.centrer = true;
+  remiseASaisie();
+  render();
+  garderEcranAllume();
+}
+
+// --- Invité ---
+
+async function rejoindrePartieReseau(code, silencieux = false) {
+  code = normaliserCode(code);
+  if (!codeValide(code)) return toast('Le code fait 4 lettres.');
+  let relais;
+  try { relais = await connecter(); } catch (e) { return toast(e.message); }
+  const salon = await relais.lire(`parties/${code}/salon`);
+  if (!salon) {
+    if (silencieux) { ecrireSession(null); return undefined; }
+    return toast(`Aucune partie avec le code ${code}.`);
+  }
+  const appareil = identifiantAppareil();
+  multi = { role: 'invite', code, appareil, relais, seq: 0, desabonner: [], salon: JSON.parse(salon), hoteEnLigne: true };
+  ecrireSession({ role: 'invite', code, appareil });
+  etat = null;
+  ui.ecran = 'salon';
+  ui.carte = null;
+  ui.feuille = null;
+  multi.desabonner.push(relais.ecouter(chemin('salon'), (texte) => {
+    if (!estInvite()) return;
+    if (!texte) { quitterReseau('L’hôte a fermé la partie.'); return; }
+    multi.salon = JSON.parse(texte);
+    if (multi.salon.statut === 'salon') { etat = null; ui.ecran = 'salon'; ui.carte = null; }
+    const participe = ui.spectateur || joueursDuSalon().some((j) => j.appareil === multi.appareil);
+    if (multi.salon.statut === 'jeu' && etat && participe && ui.ecran === 'salon') { ui.ecran = 'jeu'; ui.centrer = true; }
+    render();
+  }));
+  multi.desabonner.push(relais.ecouter(chemin('etat'), (val) => { if (val && estInvite()) recevoirEtat(val); }));
+  multi.desabonner.push(relais.ecouter(chemin('hote'), (enLigne) => {
+    if (!estInvite()) return;
+    multi.hoteEnLigne = enLigne !== false;
+    render();
+  }));
+  render();
+  if (!silencieux && multi.salon.statut === 'salon' && !joueursDuSalon().some((j) => j.appareil === appareil)) actions.ajouterJoueurReseau();
+  return undefined;
+}
+
+// Nouvel état publié par l'hôte
+function recevoirEtat(val) {
+  if (val.seq <= multi.seq && val.seq !== 1) return;
+  const suite = val.seq === multi.seq + 1;
+  multi.seq = val.seq;
+  const nouveau = JSON.parse(val.json);
+  const act = JSON.parse(val.act ?? 'null');
+  const evs = JSON.parse(val.evs ?? '[]');
+  enFile(async () => {
+    const debut = !etat;
+    etat = nouveau;
+    if (!etat) { ui.carte = null; render(); return; }
+    if (multi.salon.statut === 'jeu' && (ui.ecran === 'salon' || ui.ecran === 'rejoindre') && joueursDuSalon().some((j) => j.appareil === multi.appareil || ui.spectateur)) ui.ecran = 'jeu';
+    if (debut || !suite || !act) {
+      // on raccroche sans animation (première réception, ou des états manqués)
+      ui.positions = {};
+      ui.mouvements = [];
+      ui.carte = null;
+      if (etat.attente) ouvrirCarteDepuisHistorique();
+      ui.centrer = true;
+      render();
+      return;
+    }
+    await reagir(act, evs);
+  });
+}
+
+// --- Quitter ---
+
+function quitterReseau(message = null) {
+  const etaitHote = estHote();
+  if (etaitHote) multi.relais.supprimer(chemin(''));
+  arreterEcoutes();
+  multi = null;
+  ecrireSession(null);
+  if (!etaitHote) etat = restaurer(stockage.lire(CLE_PARTIE) ?? '');
+  if (etat?.gagnant) etat = null;
+  ui.ecran = 'accueil';
+  ui.carte = null;
+  ui.feuille = null;
+  ui.spectateur = false;
+  ui.qrSvg = null;
+  render();
+  if (message) toast(message);
+}
+
+// Après un rechargement de la page, on reprend la session réseau là où elle en était.
+async function reprendreSessionReseau() {
+  const session = lireSession();
+  if (!session || !reseauConfigure()) return;
+  if (session.role === 'invite') {
+    await rejoindrePartieReseau(session.code, true);
+    return;
+  }
+  let relais;
+  try { relais = await connecter(); } catch { return; }
+  const texte = await relais.lire(`parties/${session.code}/salon`);
+  if (!texte) { ecrireSession(null); return; }
+  multi = { role: 'hote', code: session.code, appareil: session.appareil, relais, seq: Date.now(), desabonner: [], traitees: new Set(), arrivees: [], hoteEnLigne: true, salon: JSON.parse(texte) };
+  ecouterCommeHote();
+  ui.ecran = multi.salon.statut === 'jeu' && etat ? 'jeu' : 'salon';
+  if (ui.ecran === 'salon') etat = null;
+  publierSalon();
+  publierEtat(null, []);
+  render();
+}
+
+// QR code de l'adresse pour rejoindre (bibliothèque chargée à la demande, seulement en ligne)
+let chargementQR = null;
+function preparerQR() {
+  if (!estHote() || ui.qrSvg || modeTestReseau()) return;
+  chargementQR ??= new Promise((ok, ko) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    script.onload = () => ok(window.qrcode);
+    script.onerror = ko;
+    document.head.appendChild(script);
+  });
+  chargementQR.then((qrcode) => {
+    if (!estHote()) return;
+    const qr = qrcode(0, 'M');
+    qr.addData(urlRejoindre(multi.code));
+    qr.make();
+    ui.qrSvg = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+    render();
+  }).catch(() => { chargementQR = null; });
 }
 
 // Garder l'écran allumé pendant la partie (si le navigateur le permet).
@@ -3141,33 +3924,7 @@ const actions = {
   },
 
   // Tour
-  async lancer() {
-    const p = joueurCourant(etat);
-    const evs = jouer({ type: 'LANCER' });
-    if (!evs) return;
-    remiseASaisie();
-    ui.positions = {};
-    ui.mouvements = [];
-    const deMarche = evs.find((e) => e.type === 'de' && e.raison === 'deplacement');
-    const premier = deMarche ? evs.find((e) => e.type === 'deplacement' && e.joueurId === p.id) : null;
-    retenirMouvements(evs, premier);
-    if (premier) {
-      ui.positions[p.id] = premier.de;
-      ui.tourAffiche = p.id;
-      debuterAnimation();
-      await animerDe(p.id, deMarche.valeur);
-      await animerDeplacement(premier);
-      finirAnimation();
-      ui.tourAffiche = null;
-      ui.saut = null;
-      if (!ui.mouvements.some((m) => m.joueurId === p.id)) delete ui.positions[p.id];
-      else ui.positions[p.id] = premier.vers;
-    }
-    ui.carte = { joueurId: p.id, evenements: evs, vus: 0, entree: true };
-    render();
-    sons.carte();
-    setTimeout(() => sonPourEvenements(evs), 300);
-  },
+  lancer() { envoyer({ type: 'LANCER' }); },
   reouvrir() { ouvrirCarteDepuisHistorique(); ui.carte.entree = true; render(); },
   voirPlateau() {
     ui.carte = null;
@@ -3249,12 +4006,9 @@ const actions = {
   voirPouvoir({ id }) { ui.feuille = { entree: true, type: 'pouvoir', id }; render(); },
   utiliserPouvoir({ id }) {
     const pouvoirId = ui.feuille.id;
-    const evs = jouer({ type: 'UTILISER_POUVOIR', pouvoirId, cibleId: id });
-    if (!evs) return;
+    if (!envoyer({ type: 'UTILISER_POUVOIR', pouvoirId, cibleId: id })) return;
     ui.feuille = null;
     render();
-    sonPourEvenements(evs);
-    toast(evs.at(-1).msg);
   },
   faireBoire({ raison, n, sauf, qui }) {
     const defaut = Number(n) || (/Hex|Mukla|Cabal/.test(raison) ? 2 : 1);
@@ -3262,29 +4016,22 @@ const actions = {
     render();
   },
   boireDirect({ id, n, raison }) {
-    const evs = jouer({ type: 'BOIRE', joueurId: id, n: Number(n), raison });
-    if (!evs) return;
+    if (!envoyer({ type: 'BOIRE', joueurId: id, n: Number(n), raison })) return;
     ui.feuille = null;
     render();
-    sonPourEvenements(evs);
-    toast(evs.at(-1).msg);
   },
   boireQui({ id }) { ui.feuille.joueurId = id; render(); },
   boirePlus() { ui.feuille.n = Math.min(20, ui.feuille.n + 1); render(); },
   boireMoins() { ui.feuille.n = Math.max(1, ui.feuille.n - 1); render(); },
   validerBoire() {
     const f = ui.feuille;
-    const evs = jouer({ type: 'BOIRE', joueurId: f.joueurId, n: f.n, raison: f.raison });
-    if (!evs) return;
+    if (!envoyer({ type: 'BOIRE', joueurId: f.joueurId, n: f.n, raison: f.raison })) return;
     ui.feuille = null;
     render();
-    sonPourEvenements(evs);
-    toast(evs.at(-1).msg);
   },
   nouvelleRegle() { ui.texte = ''; ui.feuille = { entree: true, type: 'nouvelleRegle' }; render(); },
   validerNouvelleRegle() {
-    const evs = jouer({ type: 'AJOUTER_REGLE', texte: ui.texte });
-    if (!evs) return;
+    if (!envoyer({ type: 'AJOUTER_REGLE', texte: ui.texte })) return;
     ui.texte = '';
     ui.feuille = null;
     render();
@@ -3294,7 +4041,7 @@ const actions = {
     render();
   },
   retirerRegleOK({ id }) {
-    if (jouer({ type: 'RETIRER_REGLE', id })) ui.feuille = null;
+    if (envoyer({ type: 'RETIRER_REGLE', id })) ui.feuille = null;
     render();
   },
 
@@ -3312,23 +4059,123 @@ const actions = {
   placeAjout({ id }) { ui.feuille.apres = id; render(); },
   validerAjout() {
     const f = ui.feuille;
-    const evs = jouer({ type: 'AJOUTER_JOUEUR', nom: f.nom, couleur: f.couleur, animal: f.animal, apres: f.apres });
-    if (!evs) return;
+    if (!envoyer({ type: 'AJOUTER_JOUEUR', nom: f.nom, couleur: f.couleur, animal: f.animal, apres: f.apres })) return;
     ui.feuille = { type: 'joueurs' };
     render();
-    toast(evs.at(-1).msg);
   },
   retirerJoueurPartie({ id }) {
     ui.feuille = { type: 'confirmer', titre: `${joueur(etat, id).nom} s'en va ?`, texte: 'Ses règles permanentes, ses effets en cours et son pouvoir disparaissent. On peut annuler ensuite si c\'était une erreur.', bouton: 'Retirer', ok: 'retirerJoueurOK', id };
     render();
   },
   retirerJoueurOK({ id }) {
-    const evs = jouer({ type: 'RETIRER_JOUEUR', joueurId: id });
-    if (!evs) return;
+    if (!envoyer({ type: 'RETIRER_JOUEUR', joueurId: id })) return;
+    if (multi?.salon?.proprietaires) delete multi.salon.proprietaires[id];
+    if (estHote()) publierSalon();
     ui.feuille = { type: 'joueurs' };
-    ui.centrer = true;
     render();
-    toast(evs.find((e) => e.type === 'depart')?.msg ?? '');
+  },
+
+  // Jeu en réseau
+  creerReseau() {
+    if (!reseauConfigure()) { ui.feuille = { entree: true, type: 'reseauNonConfigure' }; return render(); }
+    return creerPartieReseau();
+  },
+  rejoindreReseau() {
+    if (!reseauConfigure()) { ui.feuille = { entree: true, type: 'reseauNonConfigure' }; return render(); }
+    ui.ecran = 'rejoindre';
+    render();
+    app.querySelector('[data-saisie="code"]')?.focus();
+    return undefined;
+  },
+  validerCode() { return rejoindrePartieReseau(ui.codeSaisi ?? ''); },
+  versAccueilSimple() { ui.ecran = 'accueil'; ui.feuille = null; ui.carte = null; render(); },
+  ajouterJoueurReseau() {
+    const pris = apparencesPrises();
+    const libre = COULEURS.find((c) => !pris.couleurs.includes(c)) ?? COULEURS[0];
+    ui.feuille = { entree: !ui.feuille, type: 'joueurReseau', nom: '', couleur: libre, animal: animalLibre(pris.animaux) };
+    render();
+    app.querySelector('[data-saisie="nomReseau"]')?.focus();
+  },
+  couleurReseau({ c }) { ui.feuille.couleur = c; render(); },
+  animalReseau({ animal }) { ui.feuille.animal = animal; render(); },
+  validerJoueurReseau() {
+    const f = ui.feuille;
+    const nom = f.nom.trim();
+    if (!nom) return toast('Il faut un prénom.');
+    if (apparencesPrises().noms.includes(nom.toLowerCase())) return toast(`« ${nom} » est déjà pris.`);
+    const demande = { nom, couleur: f.couleur, animal: f.animal };
+    if (estHote()) {
+      if (!accueillirJoueur(multi.appareil, demande)) return toast('Impossible d’ajouter ce joueur.');
+    } else {
+      multi.relais.pousser(chemin('actions'), { appareil: multi.appareil, json: JSON.stringify({ type: 'REJOINDRE', joueur: demande }) });
+      if (multi.salon.statut === 'jeu') { ui.ecran = 'jeu'; }
+      toast(multi.salon.statut === 'jeu' ? 'Demande envoyée : tu entres dans la partie dès la fin du tour en cours.' : 'Demande envoyée à l’hôte.');
+    }
+    ui.feuille = null;
+    render();
+    return undefined;
+  },
+  quitterSalon({ cle }) {
+    multi.relais.pousser(chemin('actions'), { appareil: multi.appareil, json: JSON.stringify({ type: 'QUITTER_SALON', cle }) });
+  },
+  monterJoueur({ i }) {
+    const js = multi.salon.joueurs;
+    const k = Number(i);
+    if (k > 0) [js[k - 1], js[k]] = [js[k], js[k - 1]];
+    publierSalon();
+    render();
+  },
+  descendreJoueur({ i }) {
+    const js = multi.salon.joueurs;
+    const k = Number(i);
+    if (k < js.length - 1) [js[k + 1], js[k]] = [js[k], js[k + 1]];
+    publierSalon();
+    render();
+  },
+  retirerJoueurSalon({ i }) {
+    multi.salon.joueurs.splice(Number(i), 1);
+    publierSalon();
+    render();
+  },
+  lancerReseau() {
+    const js = multi.salon.joueurs;
+    if (js.length < MIN_JOUEURS) return toast(`Il faut au moins ${MIN_JOUEURS} joueurs.`);
+    lancerPartieReseau(js, js.map((j) => j.appareil));
+    return undefined;
+  },
+  regarder() { ui.spectateur = true; ui.ecran = 'jeu'; if (etat?.attente) ouvrirCarteDepuisHistorique(); render(); },
+  forcer() { ui.forcer = true; render(); },
+  infosReseau() { ui.feuille = { entree: !ui.feuille, type: 'reseau' }; render(); },
+  fermerReseau() {
+    ui.feuille = { type: 'confirmer', titre: 'Fermer la partie en réseau ?', texte: 'Les autres téléphones seront déconnectés. La partie reste sur ce téléphone.', bouton: 'Fermer', ok: 'fermerReseauOK' };
+    render();
+  },
+  fermerReseauOK() {
+    const gardee = etat;
+    quitterReseau();
+    etat = gardee;
+    if (etat && !etat.gagnant) { ui.ecran = 'jeu'; sauver(); }
+    render();
+  },
+  quitterReseauBouton() {
+    ui.feuille = { type: 'confirmer', titre: 'Quitter la partie ?', texte: 'Ton téléphone se déconnecte. Tu pourras revenir avec le même code tant que l’hôte garde la partie ouverte.', bouton: 'Quitter', ok: 'quitterReseauOK' };
+    render();
+  },
+  quitterReseauOK() { quitterReseau(); },
+  retourSalon() {
+    multi.salon.statut = 'salon';
+    multi.salon.joueurs = etat.ordre.map((id) => {
+      const j = joueur(etat, id);
+      return { cle: id, nom: j.nom, couleur: j.couleur, animal: animalDe(j, etat.joueurs.indexOf(j)).id, appareil: proprietaire(multi.salon, id) };
+    });
+    multi.salon.proprietaires = {};
+    etat = null;
+    stockage.effacer(CLE_PARTIE);
+    publierSalon();
+    publierEtat(null, []);
+    ui.ecran = 'salon';
+    ui.carte = null;
+    render();
   },
 
   // Menu
@@ -3354,16 +4201,8 @@ const actions = {
     render();
   },
   annulerOK() {
-    const evs = jouer({ type: 'ANNULER' });
     ui.feuille = null;
-    ui.carte = null;
-    ui.positions = {};
-    ui.mouvements = [];
-    ui.centrer = true;
-    remiseASaisie();
-    if (etat.attente) ouvrirCarteDepuisHistorique();
-    render();
-    if (evs) toast('Coup annulé.');
+    if (!envoyer({ type: 'ANNULER' })) render();
   },
   nouvellePartie() {
     ui.feuille = { entree: true, type: 'confirmer', titre: 'Nouvelle partie ?', texte: 'La partie en cours sera perdue.', bouton: 'Nouvelle partie', ok: 'versAccueil' };
@@ -3380,6 +4219,11 @@ const actions = {
   },
   revanche() {
     const liste = etat.ordre.map((id) => ({ nom: joueur(etat, id).nom, couleur: joueur(etat, id).couleur, animal: animalDe(joueur(etat, id), etat.joueurs.indexOf(joueur(etat, id))).id }));
+    if (estHote()) {
+      const proprietaires = etat.ordre.map((id) => proprietaire(multi.salon, id));
+      lancerPartieReseau(liste, proprietaires);
+      return;
+    }
     etat = creerPartie(liste);
     sauver();
     ui.carte = null;
@@ -3407,6 +4251,13 @@ app.addEventListener('input', (evt) => {
   if (el.dataset.saisie === 'nom') ui.config[Number(el.dataset.i)].nom = el.value;
   if (el.dataset.saisie === 'texte') ui.texte = el.value;
   if (el.dataset.saisie === 'nomAjout' && ui.feuille) ui.feuille.nom = el.value;
+  if (el.dataset.saisie === 'nomReseau' && ui.feuille) ui.feuille.nom = el.value;
+  if (el.dataset.saisie === 'code') {
+    const propre = normaliserCode(el.value);
+    if (el.value !== propre) el.value = propre;
+    ui.codeSaisi = propre;
+    if (propre.length === 4) el.blur();
+  }
 });
 
 app.addEventListener('keydown', (evt) => {
@@ -3419,8 +4270,23 @@ app.addEventListener('keydown', (evt) => {
   }
 });
 
+// Lien d'invitation (QR code) : ?rejoindre=CODE
+try {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('rejoindre');
+  if (code && reseauConfigure() && lireSession()?.code !== normaliserCode(code)) {
+    params.delete('rejoindre');
+    history.replaceState(null, '', `${location.pathname}${params.toString() ? `?${params}` : ''}`);
+    ui.ecran = 'rejoindre';
+    ui.codeSaisi = normaliserCode(code);
+  }
+} catch { /* rien */ }
+
 render();
 garderEcranAllume();
+reprendreSessionReseau().then(() => {
+  if (ui.ecran === 'rejoindre' && ui.codeSaisi?.length === 4 && !multi) rejoindrePartieReseau(ui.codeSaisi);
+});
 
 return {  };
 })();
